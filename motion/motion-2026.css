@@ -1,0 +1,235 @@
+/* =====================================================================
+   Investment Tracker · Motion 2026 layer
+   Bento grid + parallax + scroll-driven motion, one style per tab.
+   Sits on top of the built app CSS. Remove the two <link>/<script>
+   lines in index.html to turn it off.
+   ===================================================================== */
+
+:root {
+  --mo-ease: cubic-bezier(.16, 1, .3, 1);
+  --mo-gap: 12px;
+  --mo-radius: 22px;
+  --mo-edge: color-mix(in oklab, var(--color-ink) 9%, transparent);
+  --mo-glow-a: oklch(86% .16 125);   /* chartreuse */
+  --mo-glow-b: oklch(80% .12 200);   /* cyan */
+  --mo-glow-c: oklch(78% .14 330);   /* magenta */
+  --mo-orb-o: .45;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mo-edge: color-mix(in oklab, var(--color-ink) 12%, transparent);
+    --mo-glow-a: oklch(62% .17 130);
+    --mo-glow-b: oklch(55% .13 200);
+    --mo-glow-c: oklch(52% .16 330);
+    --mo-orb-o: .42;
+  }
+}
+
+/* ---------- Kinetic gradient backdrop (parallax orbs) ---------- */
+.mo-sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+}
+.mo-sky i {
+  position: absolute; width: 62vmax; aspect-ratio: 1; border-radius: 50%;
+  filter: blur(70px); opacity: var(--mo-orb-o); will-change: transform;
+  transform: translate3d(0, calc(var(--mo-y, 0) * var(--mo-depth, .2) * -1px), 0);
+}
+.mo-sky i:nth-child(1) { background: var(--mo-glow-a); top: -22vmax; left: -18vmax; --mo-depth: .18; animation: mo-drift 22s ease-in-out infinite alternate; }
+.mo-sky i:nth-child(2) { background: var(--mo-glow-b); top: 30vh;   right: -30vmax; --mo-depth: .32; animation: mo-drift 28s ease-in-out -6s infinite alternate-reverse; }
+.mo-sky i:nth-child(3) { background: var(--mo-glow-c); top: 95vh;  left: -26vmax; --mo-depth: .46; width: 48vmax; animation: mo-drift 34s ease-in-out -12s infinite alternate; }
+@keyframes mo-drift {
+  from { translate: 0 0; scale: 1; }
+  to   { translate: 6vmax 4vmax; scale: 1.15; }
+}
+/* each tab tints the sky differently */
+html[data-tab="holdings"] .mo-sky i:nth-child(1) { background: var(--mo-glow-b); }
+html[data-tab="sold"]     .mo-sky i:nth-child(2) { background: var(--mo-glow-a); }
+html[data-tab="tax"]      .mo-sky i:nth-child(1) { background: var(--mo-glow-c); }
+html[data-tab="income"]   .mo-sky i:nth-child(3) { background: var(--mo-glow-a); }
+html[data-tab="history"]  .mo-sky i:nth-child(2) { background: var(--mo-glow-c); }
+body { background: var(--grain), color-mix(in oklab, var(--color-paper) 88%, transparent); }
+
+/* scroll progress hairline under the header */
+.mo-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; pointer-events: none;
+  background: linear-gradient(90deg, var(--mo-glow-a), var(--mo-glow-b), var(--mo-glow-c));
+  transform-origin: 0 50%; transform: scaleX(var(--mo-p, 0));
+}
+
+/* ---------- Bento grid ---------- */
+.screen {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--mo-gap) !important;
+  grid-auto-flow: row dense;
+}
+.screen > * { grid-column: 1 / -1; min-width: 0; }
+.screen > .cols { display: contents; }
+.screen > .cols > * { grid-column: 1 / -1; min-width: 0; }
+
+.screen .panel, .screen .label-card, .screen > .worth {
+  border-radius: var(--mo-radius);
+  box-shadow: 0 0 0 1px var(--mo-edge), 0 18px 40px -26px color-mix(in oklab, var(--color-ink) 40%, transparent);
+}
+.screen .panel:not(.tax-due):not(.error):not(.form), .screen .label-card, .screen > .worth {
+  background:
+    linear-gradient(160deg, color-mix(in oklab, var(--glint, #fff) 30%, transparent), transparent 40%),
+    color-mix(in oklab, var(--color-surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+.screen .form.panel { background: color-mix(in oklab, var(--color-paper-3) 80%, transparent); }
+
+/* organiser: flatten its three cells into bento tiles */
+.screen > .organiser {
+  display: contents;
+}
+.screen > .organiser > .cell {
+  border-radius: var(--mo-radius);
+  min-height: 112px;
+  grid-column: span 3;
+}
+.screen > .organiser > .cell:first-child { grid-column: 1 / -1; min-height: 120px; }
+.screen > .organiser > .cell:first-child .cell-v { font-size: clamp(1.8rem, 9vw, 2.6rem); }
+
+/* hero tile */
+.screen > .worth {
+  padding: 20px 18px 16px;
+  position: relative; overflow: hidden; isolation: isolate;
+}
+.screen > .worth::before {
+  content: ""; position: absolute; inset: -40% -20% auto auto; width: 70%; aspect-ratio: 1; z-index: -1;
+  border-radius: 50%; filter: blur(40px); opacity: .55;
+  background: conic-gradient(from 0deg, var(--mo-glow-a), var(--mo-glow-b), var(--mo-glow-c), var(--mo-glow-a));
+  animation: mo-spin 18s linear infinite;
+}
+@keyframes mo-spin { to { rotate: 1turn; } }
+
+/* Holdings, tax cats, history: two-up tiles where it reads well */
+.screen .cat-grid { gap: var(--mo-gap); }
+.screen .cat { border-radius: calc(var(--mo-radius) - 6px); }
+
+/* desktop bento: 12 columns, mixed spans */
+@media (min-width: 760px) {
+  .screen { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px !important; }
+  html[data-tab="overview"] .screen > .worth { grid-column: span 7; grid-row: span 3; }
+  html[data-tab="overview"] .screen > .organiser > .cell { min-height: 0; }
+  html[data-tab="overview"] .screen > .organiser > .cell { grid-column: span 5; }
+  html[data-tab="overview"] .screen > .organiser > .cell:first-child { grid-column: span 5; }
+  html[data-tab="overview"] .screen > .organiser > .cell:nth-child(n+2) { grid-column: span 5; }
+  html[data-tab="overview"] .screen > .cols > .trend { grid-column: span 8; }
+  html[data-tab="overview"] .screen > .cols > .label-card { grid-column: span 4; }
+  html[data-tab="overview"] .screen > .cols:last-child > :first-child { grid-column: span 5; }
+  html[data-tab="overview"] .screen > .cols:last-child > :last-child { grid-column: span 7; }
+  html[data-tab="sold"] .screen > .worth { grid-column: span 6; grid-row: span 3; }
+  html[data-tab="sold"] .screen > .organiser > .cell,
+  html[data-tab="sold"] .screen > .organiser > .cell:first-child { grid-column: span 6; }
+  html[data-tab="sold"] .screen > .panel { grid-column: span 6; }
+  html[data-tab="tax"] .screen > .panel { grid-column: span 6; }
+  html[data-tab="tax"] .screen > .panel:first-child { grid-column: span 7; }
+  html[data-tab="tax"] .screen > .panel:nth-child(2) { grid-column: span 5; }
+  html[data-tab="history"] .screen > .panel { grid-column: span 6; }
+  html[data-tab="history"] .screen > .panel:first-child { grid-column: 1 / -1; }
+  html[data-tab="income"] .screen > .tax-due { grid-column: span 6; }
+  html[data-tab="income"] .screen > .organiser > .cell,
+  html[data-tab="income"] .screen > .organiser > .cell:first-child { grid-column: span 2; }
+  .screen > .organiser > .cell:first-child .cell-v { font-size: inherit; }
+}
+
+/* ---------- Variable type (scroll-driven weight) ---------- */
+.panel-h h2, .screen .label-card h2 { font-variation-settings: "wght" var(--mo-w, 700); }
+
+/* ---------- Screen entrance on tab change ---------- */
+.screen { animation: mo-screen .55s var(--mo-ease) both; }
+@keyframes mo-screen { from { opacity: 0; translate: 0 18px; filter: blur(6px); } }
+.tab.on { animation: mo-pop .45s var(--mo-ease); }
+@keyframes mo-pop { 40% { scale: 1.12; } }
+
+/* =====================================================================
+   Scroll-driven motion, one style per tab.
+   Native: animation-timeline: view()  (Chrome, Edge, Safari 26+)
+   Fallback: .mo-io + .mo-in classes toggled by IntersectionObserver
+   ===================================================================== */
+
+/* keyframes */
+@keyframes mo-rise   { from { opacity: 0; transform: translateY(60px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes mo-flip   { from { opacity: 0; transform: perspective(900px) rotateX(-58deg) translateY(30px); transform-origin: 50% 0; } to { opacity: 1; transform: perspective(900px) rotateX(0); } }
+@keyframes mo-left   { from { opacity: 0; transform: translateX(-70px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+@keyframes mo-right  { from { opacity: 0; transform: translateX(70px) rotate(2deg); } to { opacity: 1; transform: none; } }
+@keyframes mo-focus  { from { opacity: 0; transform: scale(.86); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes mo-wipe   { from { clip-path: inset(0 0 100% 0 round var(--mo-radius)); transform: translateY(40px); } to { clip-path: inset(0 0 0 0 round var(--mo-radius)); transform: none; } }
+@keyframes mo-swing  { from { opacity: 0; transform: perspective(800px) rotateY(32deg) translateX(40px); transform-origin: 0 50%; } to { opacity: 1; transform: none; } }
+@keyframes mo-weight { from { --mo-w: 300; letter-spacing: .04em; } to { --mo-w: 800; letter-spacing: -.01em; } }
+@keyframes mo-hero   { to { transform: translateY(-30%) scale(.86); opacity: .25; filter: blur(3px); } }
+
+@property --mo-w { syntax: "<number>"; inherits: true; initial-value: 700; }
+
+@supports (animation-timeline: view()) {
+  .mo-sky i { transform: none; }
+  .mo-sky i:nth-child(1) { animation: mo-drift 22s ease-in-out infinite alternate, mo-par1 linear both; animation-timeline: auto, scroll(root); }
+  .mo-sky i:nth-child(2) { animation: mo-drift 28s ease-in-out -6s infinite alternate-reverse, mo-par2 linear both; animation-timeline: auto, scroll(root); }
+  .mo-sky i:nth-child(3) { animation: mo-drift 34s ease-in-out -12s infinite alternate, mo-par3 linear both; animation-timeline: auto, scroll(root); }
+  @keyframes mo-par1 { to { transform: translate3d(0, -25vh, 0); } }
+  @keyframes mo-par2 { to { transform: translate3d(0, -60vh, 0); } }
+  @keyframes mo-par3 { to { transform: translate3d(0, -110vh, 0); } }
+
+  .mo-progress { transform: scaleX(0); animation: mo-bar linear both; animation-timeline: scroll(root); }
+  @keyframes mo-bar { to { transform: scaleX(1); } }
+
+  .panel-h h2, .screen .label-card h2 {
+    animation: mo-weight linear both; animation-timeline: view(); animation-range: entry 0% cover 35%;
+  }
+
+  /* shared: every bento tile */
+  .mo-tile { animation: var(--mo-k, mo-rise) linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+
+  /* OVERVIEW: parallax depth. Hero sinks back as you scroll, tiles rise at different depths */
+  html[data-tab="overview"] .screen > .worth .worth-value,
+  html[data-tab="sold"] .screen > .worth .worth-value {
+    animation: mo-hero linear both; animation-timeline: scroll(root); animation-range: 0 60vh;
+    transform-origin: 0 100%;
+  }
+  html[data-tab="overview"] .mo-tile:nth-of-type(odd) { animation-range: entry 0% cover 40%; }
+
+  /* items inside lists */
+  .mo-item { animation: var(--mo-k, mo-rise) linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+}
+
+/* per-tab motion selection (works for native + fallback) */
+html[data-tab="overview"] .mo-tile { --mo-k: mo-rise; }
+html[data-tab="overview"] .mo-item { --mo-k: mo-left; }
+html[data-tab="holdings"] .mo-tile { --mo-k: mo-focus; }
+html[data-tab="holdings"] .mo-item { --mo-k: mo-flip; }
+html[data-tab="sold"] .mo-tile:nth-child(odd)  { --mo-k: mo-left; }
+html[data-tab="sold"] .mo-tile:nth-child(even) { --mo-k: mo-right; }
+html[data-tab="sold"] .mo-item { --mo-k: mo-rise; }
+html[data-tab="tax"] .mo-tile { --mo-k: mo-focus; }
+html[data-tab="tax"] .mo-item { --mo-k: mo-swing; }
+html[data-tab="income"] .mo-tile { --mo-k: mo-wipe; }
+html[data-tab="income"] .mo-item { --mo-k: mo-left; }
+html[data-tab="history"] .mo-tile { --mo-k: mo-swing; }
+html[data-tab="history"] .mo-item { --mo-k: mo-right; }
+html[data-tab="add"] .mo-tile { --mo-k: mo-rise; }
+html[data-tab="add"] .mo-item { --mo-k: mo-rise; }
+
+/* ---------- SOLD: marquee ribbon ---------- */
+.mo-marquee {
+  grid-column: 1 / -1; overflow: hidden; border-radius: 999px; padding: 8px 0;
+  background: var(--color-ink); color: var(--color-paper);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+          mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.mo-marquee div { display: flex; width: max-content; gap: 28px; animation: mo-marq 16s linear infinite; font: 700 14px/1 var(--font-display); letter-spacing: .02em; white-space: nowrap; }
+.mo-marquee span::after { content: "✦"; margin-inline-start: 28px; color: var(--mo-glow-a); }
+@keyframes mo-marq { to { transform: translateX(-50%); } }
+
+/* ---------- Fallback (no scroll-timeline support) ---------- */
+.mo-io .mo-tile, .mo-io .mo-item { opacity: 0; }
+.mo-io .mo-in { animation: var(--mo-k, mo-rise) .8s var(--mo-ease) both; animation-delay: calc(var(--mo-i, 0) * 60ms); }
+
+/* ---------- Respect reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .mo-io .mo-tile, .mo-io .mo-item { opacity: 1 !important; }
+  .mo-sky i { transform: none !important; }
+}
