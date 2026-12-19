@@ -63,7 +63,38 @@
     const row = document.createElement("div");
     for (let k = 0; k < 2; k++) words.forEach((w) => { const s = document.createElement("span"); s.textContent = w; row.append(s); });
     m.append(row);
-    screen.querySelector(".worth")?.after(m);
+    screen.querySelector(":scope > .worth")?.after(m);
+  };
+
+  const NAMES = ["ภาพรวม", "พอร์ต", "ขายแล้ว", "ภาษี", "รายได้", "ประวัติ", "เพิ่ม"];
+  const title = (screen, idx) => {
+    if (screen.querySelector(":scope > .th-title")) return;
+    const t = document.createElement("div");
+    t.className = "th-title"; t.setAttribute("aria-hidden", "true");
+    const b = document.createElement("b"); b.textContent = NAMES[idx] || NAMES[0];
+    const meta = document.createElement("span");
+    const em = document.createElement("em"); em.textContent = String(idx + 1).padStart(2, "0") + " / 07";
+    meta.append(em, new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" }));
+    t.append(b, meta);
+    screen.prepend(t);
+  };
+
+  const ticker = (screen) => {
+    if (screen.querySelector(".mo-marquee")) return;
+    const rows = [...screen.querySelectorAll(".funds > *")];
+    if (!rows.length) return;
+    const words = rows.map((r) => {
+      const name = r.querySelector("b, strong, .name, .sym")?.textContent || r.textContent.split(/\s{2,}|\n/)[0];
+      const chip = r.querySelector(".chip")?.textContent || "";
+      return (name.trim().slice(0, 24) + " " + chip.trim()).trim();
+    }).filter(Boolean);
+    if (!words.length) return;
+    const m = document.createElement("div");
+    m.className = "mo-marquee alt"; m.setAttribute("aria-hidden", "true");
+    const row = document.createElement("div");
+    for (let k = 0; k < 3; k++) words.forEach((w) => { const s = document.createElement("span"); s.textContent = w; row.append(s); });
+    m.append(row);
+    (screen.querySelector(":scope > .organiser") || screen.querySelector(":scope > .worth"))?.after(m);
   };
 
   const scan = () => {
@@ -73,12 +104,14 @@
     if (root.dataset.tab !== tab) root.dataset.tab = tab;
     const screen = document.querySelector(".content > .screen");
     if (!screen || screen.getAttribute("aria-busy") === "true") return;
+    title(screen, Math.max(0, idx));
+    if (tab === "overview") ticker(screen);
     if (reduce) return;
     let n = 0;
     [...screen.children].forEach((c) => {
       if (c.classList.contains("cols") || c.classList.contains("organiser")) {
         [...c.children].forEach((g) => mark(g, "mo-tile", n++));
-      } else if (!c.classList.contains("mo-marquee")) {
+      } else if (!c.classList.contains("mo-marquee") && !c.classList.contains("th-title")) {
         mark(c, "mo-tile", n++);
       }
     });
