@@ -1,0 +1,286 @@
+/* =====================================================================
+   Investment Tracker · Dashboard style
+   Modelled on the free Tailwind Admin dashboard template
+   (github.com/Tailwind-Admin/free-tailwind-admin-dashboard-template):
+   white cards with soft shadow, DM Sans, primary blue #5D87FF,
+   pastel stat tiles, sidebar navigation on desktop, welcome banner.
+   Loaded after the app CSS and motion-2026.css.
+   ===================================================================== */
+
+html:root {
+  --font-display: "DM Sans", "Anuphan", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans", "Anuphan", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "DM Sans", "Anuphan", ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 700;
+  --tracking-display: -.01em;
+
+  --ta-primary: oklch(65.33% .184 266.79);
+  --ta-primary-2: oklch(58.11% .161 266.76);
+  --ta-primary-l: oklch(95.5% .025 266);
+  --ta-secondary: oklch(76.32% .139 237.2);
+  --ta-secondary-l: oklch(96% .02 237);
+  --ta-success: oklch(71.35% .133 174.5);
+  --ta-success-ink: oklch(52% .11 175);
+  --ta-success-l: oklch(96.5% .035 182);
+  --ta-warning: oklch(80.94% .165 74);
+  --ta-warning-ink: oklch(58% .13 70);
+  --ta-warning-l: oklch(97.3% .023 82);
+  --ta-error: oklch(74.75% .144 35.8);
+  --ta-error-ink: oklch(58% .15 33);
+  --ta-error-l: oklch(95.7% .019 38);
+  --ta-info-l: oklch(96.1% .017 256);
+  --ta-violet-l: oklch(96% .02 300);
+  --ta-violet: oklch(60% .17 300);
+
+  --ta-page: oklch(98.6% .003 250);
+  --ta-card: oklch(100% 0 0);
+  --ta-head: oklch(32.7% .035 260.1);
+  --ta-body: oklch(52.2% .047 260.8);
+  --ta-border: oklch(93.5% .01 250);
+  --ta-shadow: 0 2px 6px oklch(40% .05 260 / .06), 0 12px 32px -14px oklch(40% .06 260 / .14);
+
+  --color-paper: var(--ta-page);
+  --color-paper-2: oklch(97% .006 250);
+  --color-paper-3: oklch(96% .008 250);
+  --color-surface: var(--ta-card);
+  --color-ink: var(--ta-head);
+  --color-ink-2: oklch(40% .04 260);
+  --color-muted: var(--ta-body);
+  --color-rule: var(--ta-border);
+  --color-accent: var(--ta-success-ink);
+  --color-accent-deep: var(--ta-success-ink);
+  --color-accent-soft: var(--ta-success-l);
+  --color-accent-ink: #fff;
+  --color-focus: var(--ta-primary);
+  --color-loss: var(--ta-error-ink);
+  --color-loss-soft: var(--ta-error-l);
+  --color-loss-deep: var(--ta-error-ink);
+  --p-mon: oklch(90% .05 35);
+  --p-tue: oklch(91% .06 80);
+  --p-wed: oklch(93% .05 100);
+  --p-thu: oklch(90% .06 180);
+  --p-fri: oklch(90% .05 237);
+  --p-sat: oklch(89% .06 266);
+  --p-sun: oklch(90% .05 320);
+  --p-thu-2: oklch(91% .05 150);
+
+  --radius-card: 12px;
+  --radius-input: 8px;
+  --shadow-lift: var(--ta-shadow);
+  --shadow-card: var(--ta-shadow);
+  --sink: transparent;
+  --glint: transparent;
+  --grain: none;
+  --mo-radius: 12px;
+  --ta-side: 260px;
+}
+@media (prefers-color-scheme: dark) {
+  html:root {
+    --ta-page: oklch(21% .03 262);
+    --ta-card: oklch(27.84% .027 257.5);
+    --ta-head: oklch(95% .008 260);
+    --ta-body: oklch(72% .03 258);
+    --ta-border: oklch(36.67% .041 262.3);
+    --ta-shadow: 0 2px 10px oklch(0% 0 0 / .25);
+    --ta-primary-l: oklch(34% .08 266);
+    --ta-secondary-l: oklch(33% .06 237);
+    --ta-success-l: oklch(33.7% .044 224);
+    --ta-success-ink: oklch(80.5% .15 174.6);
+    --ta-warning-l: oklch(36.5% .037 61);
+    --ta-warning-ink: oklch(82% .15 74);
+    --ta-error-l: oklch(34.8% .042 350);
+    --ta-error-ink: oklch(78% .14 35);
+    --ta-info-l: oklch(34% .082 264);
+    --ta-violet-l: oklch(33% .07 300);
+    --ta-violet: oklch(78% .13 300);
+    --color-paper-2: oklch(30% .03 258);
+    --color-paper-3: oklch(24% .03 260);
+    --color-ink-2: oklch(86% .015 260);
+    --color-accent-ink: oklch(20% .03 260);
+    --p-mon: oklch(36% .05 35);
+    --p-tue: oklch(37% .05 80);
+    --p-wed: oklch(38% .05 100);
+    --p-thu: oklch(36% .05 180);
+    --p-fri: oklch(36% .05 237);
+    --p-sat: oklch(36% .06 266);
+    --p-sun: oklch(36% .05 320);
+    --p-thu-2: oklch(37% .05 150);
+  }
+}
+
+/* ---------- Calm base: drop the trend effects ---------- */
+.mo-sky, .mo-progress, .mo-marquee, .th-title { display: none !important; }
+body { background: var(--ta-page) !important; font-family: var(--font-body); color: var(--ta-head); }
+body::after { content: none !important; }
+.screen > .worth::before { content: none !important; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; font-variation-settings: normal; letter-spacing: -.01em; color: var(--ta-head); }
+.panel-h h2, .screen .label-card h2 { animation: none !important; font-variation-settings: normal !important; }
+.panel-h { border: 0; margin-inline: 0; padding-inline: 0; padding-bottom: 0; margin-bottom: 14px; }
+.panel-h h2 { font-size: 1.1rem; font-weight: 700; }
+.panel-h .muted { font-size: .85rem; }
+.muted { color: var(--ta-body); }
+.num, .tbl td { font-variant-numeric: tabular-nums; }
+
+/* ---------- Cards ---------- */
+.screen .panel, .screen .label-card, .screen > .worth, .setup-card {
+  background: var(--ta-card) !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: var(--ta-shadow) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  color: var(--ta-head);
+  padding: 22px !important;
+}
+.screen .form.panel { background: var(--ta-card) !important; }
+.label-card { font-family: var(--font-body) !important; }
+.label-card h2.label-top { font: 600 .8rem var(--font-body) !important; color: var(--ta-body); }
+
+/* hero = portfolio value card with a soft blue band like the template's welcome card */
+.screen > .worth { position: relative; overflow: hidden; }
+.screen > .worth .worth-label { color: var(--ta-body); font-weight: 600; }
+.worth-value, .hero-value {
+  font: 700 clamp(2.4rem, 11vw, 3.4rem)/1.05 var(--font-display) !important;
+  letter-spacing: -.02em !important; color: var(--ta-head);
+}
+.worth-value small, .hero-value small { font: 500 1rem var(--font-body) !important; color: var(--ta-body); }
+.screen > .worth .worth-value { animation: none !important; }
+.screen > .worth .realized-link { border: 1px solid var(--ta-border); border-radius: 8px; color: var(--ta-head); background: var(--color-paper-2); }
+.screen > .worth .realized-link .go { color: var(--ta-primary); }
+
+/* welcome banner (added by dashboard.js) */
+.ta-welcome {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 14px;
+  padding: 18px 20px; border-radius: 12px; background: var(--ta-info-l); color: var(--ta-head);
+  position: relative; overflow: hidden;
+}
+.ta-welcome .ta-av {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ta-card); font-size: 1.5rem; box-shadow: var(--ta-shadow);
+}
+.ta-welcome b { display: block; font: 700 1.05rem/1.3 var(--font-display); }
+.ta-welcome small { color: var(--ta-body); font-size: .85rem; }
+.ta-welcome::after {
+  content: ""; position: absolute; right: -30px; top: -40px; width: 160px; height: 160px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--ta-primary) 22%, transparent), transparent 70%);
+}
+
+/* page header with breadcrumb (added by dashboard.js) */
+.ta-crumb { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 2px; }
+.ta-crumb h1 { font: 700 1.35rem/1.2 var(--font-display); color: var(--ta-head); margin: 0; }
+.ta-crumb span { font-size: .8rem; color: var(--ta-body); }
+.ta-crumb span i { font-style: normal; color: var(--ta-primary); }
+
+/* ---------- Stat tiles (template's pastel cards) ---------- */
+.cell, .cat, .slot { border: 0 !important; box-shadow: none !important; }
+.screen > .organiser > .cell, .screen .cat {
+  border-radius: 12px !important;
+  align-items: center; text-align: center; justify-content: center;
+  padding: 18px 12px !important; gap: 4px;
+  min-height: 132px;
+}
+.screen > .organiser > .cell:nth-child(1) { background: var(--ta-primary-l) !important; --ta-c: var(--ta-primary); }
+.screen > .organiser > .cell:nth-child(2) { background: var(--ta-warning-l) !important; --ta-c: var(--ta-warning-ink); }
+.screen > .organiser > .cell:nth-child(3) { background: var(--ta-secondary-l) !important; --ta-c: var(--ta-secondary); }
+@media (prefers-color-scheme: light) { .screen > .organiser > .cell:nth-child(3) { --ta-c: oklch(58% .13 237); } }
+.screen > .organiser > .cell .cell-l { color: var(--ta-c) !important; font: 600 .85rem var(--font-body) !important; letter-spacing: 0; text-transform: none; order: 1; }
+.screen > .organiser > .cell .cell-v { color: var(--ta-c) !important; font: 700 1.35rem/1.2 var(--font-display) !important; margin-top: 0; order: 2; white-space: normal; }
+.screen > .organiser > .cell .cell-s { color: var(--ta-body) !important; order: 3; }
+.screen > .organiser > .cell:first-child .cell-v { font-size: 1.6rem !important; }
+.ta-ico { order: 0; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.45rem; margin-bottom: 4px; background: var(--ta-card); box-shadow: var(--ta-shadow); }
+.screen .cat:nth-child(1) { background: var(--ta-violet-l) !important; }
+.screen .cat:nth-child(2) { background: var(--ta-success-l) !important; }
+.screen .cat:nth-child(3) { background: var(--ta-warning-l) !important; }
+.screen .cat:nth-child(4) { background: var(--ta-secondary-l) !important; }
+.screen .cat { align-items: flex-start; text-align: start; }
+.cat-badge { font: 600 .8rem var(--font-body) !important; color: var(--ta-body) !important; text-transform: none; letter-spacing: 0; }
+.cat-v, .cell-v, .big-num { font-family: var(--font-display) !important; font-variation-settings: normal !important; }
+.cat-grid, .strip, .organiser { background: transparent !important; box-shadow: none !important; padding: 0 !important; }
+.strip { gap: 4px !important; border: 0 !important; }
+.slot { border-radius: 6px !important; }
+.screen .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+.tax-due { border-radius: 12px !important; border: 0 !important; box-shadow: var(--ta-shadow); }
+.tax-due.gain { background: linear-gradient(120deg, var(--ta-primary), oklch(70% .15 240)) !important; color: #fff !important; }
+.tax-due.loss { background: linear-gradient(120deg, var(--ta-error-ink), var(--ta-error)) !important; color: #fff !important; }
+.tax-due .hero-value, .tax-due .hero-value small, .tax-due .hero-label, .tax-due .hero-meta { color: #fff !important; }
+
+/* ---------- Tables, lists ---------- */
+.tbl { font-size: .9rem; }
+.tbl thead th { color: var(--ta-head) !important; font: 600 .8rem var(--font-body) !important; text-transform: none; letter-spacing: 0; }
+.tbl th, .tbl td { border-top: 1px solid var(--ta-border) !important; padding-block: 12px; }
+.tbl tr.sum th, .tbl tr.sum td { border-top: 2px solid var(--ta-head) !important; }
+.tx-list li, .sale-list li, .save-list li, .plat li { border-top-color: var(--ta-border) !important; }
+.facts dt { text-transform: none; letter-spacing: 0; font-family: var(--font-body); }
+
+/* badges */
+.chip { border-radius: 999px !important; border: 0 !important; font: 600 .8rem var(--font-body) !important; padding: 3px 10px !important; }
+.chip.pos { background: var(--ta-success-l) !important; color: var(--ta-success-ink) !important; }
+.chip.neg { background: var(--ta-error-l) !important; color: var(--ta-error-ink) !important; }
+html .screen > .worth .chip.pos { background: var(--ta-success-l) !important; color: var(--ta-success-ink) !important; }
+
+/* ---------- Buttons, inputs ---------- */
+.btn, .seg button {
+  border-radius: 8px !important; border: 1px solid var(--ta-border) !important; box-shadow: none !important;
+  background: var(--ta-card) !important; color: var(--ta-head) !important;
+  font: 600 .9rem var(--font-body) !important; letter-spacing: 0;
+}
+.btn:hover, .seg button:hover { background: var(--color-paper-2) !important; }
+.btn.primary, .seg button.on {
+  background: var(--ta-primary) !important; border-color: var(--ta-primary) !important; color: #fff !important;
+  box-shadow: 0 6px 14px -6px color-mix(in oklab, var(--ta-primary) 70%, transparent) !important; transform: none !important;
+}
+.btn.primary:hover { background: var(--ta-primary-2) !important; }
+.icon-btn { border: 0 !important; background: transparent !important; color: var(--ta-body) !important; border-radius: 50% !important; }
+input:not([type=checkbox]), select {
+  border-radius: 8px !important; border: 1px solid var(--ta-border) !important;
+  background-color: var(--ta-card) !important; color: var(--ta-head) !important; font-family: var(--font-body) !important;
+}
+input:focus-visible, select:focus-visible { outline: 0 !important; border-color: var(--ta-primary) !important; box-shadow: 0 0 0 3px color-mix(in oklab, var(--ta-primary) 25%, transparent); }
+input[type=checkbox] { accent-color: var(--ta-primary); }
+.field > span { color: var(--ta-head); font-weight: 600; }
+
+/* ---------- Top bar ---------- */
+.top { border-bottom: 0; margin-bottom: 8px; }
+.wordmark { white-space: nowrap; font: 700 clamp(.98rem, 4.2vw, 1.15rem) var(--font-display) !important; font-style: normal !important; color: var(--ta-head); letter-spacing: -.01em; }
+.wordmark::before {
+  content: ""; display: inline-block; width: 22px; height: 22px; margin-inline-end: 8px; vertical-align: -4px; border-radius: 50%;
+  border: 5px solid transparent;
+  background: conic-gradient(var(--ta-primary), var(--ta-secondary), var(--ta-primary)) border-box;
+  -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px); mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+}
+.demo-tag { color: var(--ta-primary) !important; }
+
+/* ---------- Bottom tabs (mobile) ---------- */
+.tabbar {
+  background: var(--ta-card) !important; border-top: 1px solid var(--ta-border) !important;
+  box-shadow: 0 -6px 20px -12px oklch(40% .05 260 / .25); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.tab { border-radius: 10px !important; font: 600 10.5px var(--font-body) !important; color: var(--ta-body) !important; }
+.tab.on { background: var(--ta-primary-l) !important; color: var(--ta-primary) !important; box-shadow: none !important; animation: none; }
+.toast { border-radius: 10px !important; border: 0; font-family: var(--font-body); box-shadow: var(--ta-shadow); }
+
+/* ---------- Sidebar layout on desktop ---------- */
+@media (min-width: 1024px) {
+  .app { padding-left: var(--ta-side) !important; }
+  .tabbar {
+    position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important; right: auto !important;
+    width: var(--ta-side) !important; transform: none !important; border-radius: 0 !important;
+    display: flex !important; flex-direction: column; gap: 4px; padding: 84px 16px 24px !important;
+    border: 0 !important; border-right: 1px solid var(--ta-border) !important; box-shadow: none;
+  }
+  .tabbar::before {
+    content: "Investment"; position: absolute; top: 24px; left: 24px;
+    font: 700 1.3rem var(--font-display); letter-spacing: -.01em; color: var(--ta-head);
+    padding-left: 32px;
+    background: radial-gradient(circle at 11px 50%, var(--ta-card) 5px, transparent 5.5px), radial-gradient(circle at 11px 50%, var(--ta-primary) 11px, transparent 11.5px);
+  }
+  .top .wordmark { display: none; }
+  .tab {
+    flex-direction: row !important; justify-content: flex-start !important; gap: 12px !important;
+    min-height: 46px !important; padding: 0 16px !important; font-size: .95rem !important; font-weight: 500 !important;
+  }
+  .tab:hover { background: var(--ta-primary-l) !important; color: var(--ta-primary) !important; }
+  .tab.on { background: var(--ta-primary) !important; color: #fff !important; box-shadow: 0 8px 18px -10px var(--ta-primary) !important; }
+  .top, .content { max-width: 1240px; }
+  .top { padding-top: 18px; }
+}
