@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f5c99"/>
+      <stop offset=".2" stop-color="#7d82b8"/>
+      <stop offset=".36" stop-color="#c49dba"/>
+      <stop offset=".48" stop-color="#f0b9a0"/>
+      <stop offset=".58" stop-color="#ffd3a6"/>
+      <stop offset="1" stop-color="#f7d7bd"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".66" cy=".47" r=".42">
+      <stop offset="0" stop-color="#ffe7c2" stop-opacity=".95"/>
+      <stop offset=".25" stop-color="#ffd2a8" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffd2a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a93c2"/>
+      <stop offset="1" stop-color="#c7a9bf"/>
+    </linearGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6c6ea6"/>
+      <stop offset=".55" stop-color="#4b4f84"/>
+      <stop offset="1" stop-color="#3a3f6e"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4f0"/>
+      <stop offset="1" stop-color="#d9c8e0"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f456f"/>
+      <stop offset="1" stop-color="#2c3157"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2f50"/>
+      <stop offset="1" stop-color="#1d2140"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9d9e6" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#e3d3e3" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#cfc3dd" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="haze"><feGaussianBlur stdDeviation="2.2"/></filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+
+  <!-- far range -->
+  <path filter="url(#haze)" fill="url(#far)" opacity=".85"
+    d="M0 560 L120 500 L210 520 L330 450 L430 490 L520 440 L610 470 L700 430 L790 455 L880 420 L980 470 L1090 430 L1200 470 L1310 420 L1420 465 L1520 440 L1600 470 L1600 700 L0 700 Z"/>
+
+  <!-- main peak -->
+  <path fill="url(#peak)"
+    d="M380 640 L470 590 L540 560 L600 505 L650 480 L700 440 L740 420 L775 375 L810 345 L835 305 L860 282 L880 255 L900 272 L922 292 L945 325 L972 340 L1000 368 L1035 392 L1070 430 L1110 452 L1150 482 L1210 505 L1270 540 L1340 572 L1420 605 L1500 632 L1600 650 L1600 760 L380 760 Z"/>
+  <!-- snow cap -->
+  <path fill="url(#snow)" opacity=".95"
+    d="M790 360 L840 300 L880 255 L915 285 L950 330 L985 352 L955 360 L930 345 L905 372 L880 348 L860 380 L835 360 L815 388 Z"/>
+  <path fill="#ffffff" opacity=".22"
+    d="M880 255 L915 285 L950 330 L1000 360 L1060 420 L1010 410 L960 380 L925 340 L900 300 Z"/>
+
+  <path fill="#2f3463" opacity=".28" d="M880 255 L900 272 L922 292 L945 325 L972 340 L1000 368 L1035 392 L1070 430 L1110 452 L1150 482 L1210 505 L1270 540 L1340 572 L1420 605 L1500 632 L1600 650 L1600 760 L980 760 L940 560 L915 420 L895 320 Z"/>
+  <!-- side hills -->
+  <path fill="#565a8c" opacity=".9"
+    d="M0 620 L90 590 L180 560 L260 575 L340 545 L430 590 L520 610 L600 650 L700 720 L700 780 L0 780 Z"/>
+  <path fill="#565a8c" opacity=".85"
+    d="M1060 720 L1180 640 L1260 600 L1340 610 L1420 580 L1500 600 L1600 585 L1600 780 L1060 780 Z"/>
+
+  <!-- mist band -->
+  <rect x="-100" y="590" width="1800" height="170" fill="url(#mist)" filter="url(#soft)"/>
+
+  <!-- mid forest ridge -->
+  <path fill="url(#mid)"
+    d="M0 720 C120 690 220 700 320 680 C420 660 520 690 620 700 C760 712 860 690 980 700 C1100 710 1200 685 1320 690 C1440 695 1520 705 1600 700 L1600 1000 L0 1000 Z"/>
+  <!-- near ridge -->
+  <path fill="url(#near)"
+    d="M0 800 C140 770 260 790 380 775 C520 758 640 790 780 800 C920 810 1040 780 1180 785 C1320 790 1460 805 1600 795 L1600 1000 L0 1000 Z"/>
+
+  <!-- low fog -->
+  <rect x="-100" y="760" width="1800" height="260" fill="url(#mist)" opacity=".55" filter="url(#soft)"/>
+</svg>
